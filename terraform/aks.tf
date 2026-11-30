@@ -14,12 +14,14 @@ sku_tier — minimises our AKS management costs.
 depends_on — ensures Terraform creates the Network Contributor role assignment before provisioning AKS.
 */
 resource "azurerm_kubernetes_cluster" "aks" {
-  name                = "aks-mavendale-dev-uks"
-  location            = azurerm_resource_group.mavendale_dev.location
-  resource_group_name = azurerm_resource_group.mavendale_dev.name
-  dns_prefix          = "aks-mavendale-dev-uks"
-  sku_tier            = "Free"
-  depends_on          = [azurerm_role_assignment.aks_network_contributor]
+  name                      = "aks-mavendale-dev-uks"
+  location                  = azurerm_resource_group.mavendale_dev.location
+  resource_group_name       = azurerm_resource_group.mavendale_dev.name
+  dns_prefix                = "aks-mavendale-dev-uks"
+  sku_tier                  = "Free"
+  depends_on                = [azurerm_role_assignment.aks_network_contributor]
+  oidc_issuer_enabled       = true
+  workload_identity_enabled = true
 
   default_node_pool {
     name           = "default"
@@ -52,6 +54,10 @@ resource "azurerm_kubernetes_cluster" "aks" {
     Project     = "Mavendale Bank"
     Environment = "Development"
     ManagedBy   = "Terraform"
+  }
+
+  microsoft_defender {
+    log_analytics_workspace_id = "/subscriptions/2d12ca9a-cf3d-4211-aac3-087c9030ed56/resourceGroups/DefaultResourceGroup-SUK/providers/Microsoft.OperationalInsights/workspaces/DefaultWorkspace-2d12ca9a-cf3d-4211-aac3-087c9030ed56-SUK"
   }
 
 }

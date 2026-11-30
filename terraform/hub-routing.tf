@@ -13,8 +13,9 @@ resource "azurerm_route" "route_to_firewall" {
   next_hop_in_ip_address = "10.20.0.4"
 
 }
-
+/*
 resource "azurerm_subnet_route_table_association" "subnet_route_table_association" {
   subnet_id      = azurerm_subnet.app.id
   route_table_id = azurerm_route_table.route_table.id
 }
+*/
