@@ -16,6 +16,16 @@ steps:
 
         az acr login --name acrmavendaledevuks
 
+
+        docker run --rm \
+          -v "$HOME/.docker:/root/.docker:ro" \
+          aquasec/trivy:0.76.2 image \
+          --scanners vuln \
+          --severity HIGH,CRITICAL \
+          --exit-code 0 \
+          acrmavendaledevuks.azurecr.io/mavendale-banking-api:v3
+
+
         docker run --rm \
           -v "$HOME/.docker:/root/.docker:ro" \
           aquasec/trivy:0.76.2 image \
