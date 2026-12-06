@@ -7,6 +7,7 @@ resource "azurerm_network_interface" "web" {
     name                          = "web-ip-config"
     subnet_id                     = azurerm_subnet.web.id
     private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = data.azurerm_public_ip.web_temp.id
   }
 }
 
@@ -40,4 +41,9 @@ resource "azurerm_linux_virtual_machine" "web" {
     sku       = "server"
     version   = "latest"
   }
+}
+
+data "azurerm_public_ip" "web_temp" {
+  name                = "pip-mavendale-web-temp-uks"
+  resource_group_name = azurerm_resource_group.mavendale_dev.name
 }
