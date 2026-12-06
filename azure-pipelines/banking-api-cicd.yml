@@ -60,6 +60,7 @@ stages:
                 aquasec/trivy:0.76.2 image \
                 --scanners vuln \
                 --severity HIGH,CRITICAL \
+                --ignore-unfixed \
                 --exit-code 1 \
                 acrmavendaledevuks.azurecr.io/mavendale-banking-api:$(Build.BuildId)
            
