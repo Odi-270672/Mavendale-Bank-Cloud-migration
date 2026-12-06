@@ -28,8 +28,44 @@ stages:
             buildContext: '$(Build.SourcesDirectory)/application/banking-api'
             tags: |
               $(Build.BuildId)
-  
+            
+    - stage: SecurityScan
+      dependsOn: Build
+      jobs:
+      - job: ScanImage
+        steps:
+        - task: AzureCLI@2
+          displayName: 'Scan Docker Image for Vulnerabilities'
+          inputs:
+            azureSubscription: sc-mavendale-terraform-dev-uks
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+
+              set -e
+
+              az acr login --name acrmavendaledevuks
+
+              docker run --rm \
+                -v "$HOME/.docker:/root/.docker:ro" \
+                aquasec/trivy:0.76.2 image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --exit-code 0 \
+                acrmavendaledevuks.azurecr.io/mavendale-banking-api:$(Build.BuildId)
+
+
+              docker run --rm \
+                -v "$HOME/.docker:/root/.docker:ro" \
+                aquasec/trivy:0.76.2 image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --ignore-unfixed \
+                --exit-code 1 \
+                acrmavendaledevuks.azurecr.io/mavendale-banking-api:$(Build.BuildId)
+           
     - stage: Deploy
+      dependsOn: SecurityScan
       condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
       jobs:
       - job: DeployToAKS
@@ -46,4 +82,5 @@ stages:
             action: 'deploy'
             manifests: '$(Build.SourcesDirectory)/kubernetes/deployment.yaml'
             containers: 'acrmavendaledevuks.azurecr.io/mavendale-banking-api:$(Build.BuildId)'
+            
   
