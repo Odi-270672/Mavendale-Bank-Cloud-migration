@@ -78,9 +78,11 @@ stages:
             azureSubscriptionConnection: 'sc-mavendale-terraform-dev-uks'
             azureResourceGroup: 'rg-mavendale-dev-uks'
             kubernetesCluster: 'aks-mavendale-dev-uks'
-            namespace: 'default'
+            namespace: 'mavendale-banking-ns'
             action: 'deploy'
-            manifests: '$(Build.SourcesDirectory)/kubernetes/deployment.yaml'
+            manifests: |
+              $(Build.SourcesDirectory)/kubernetes/deployment.yaml
+              $(Build.SourcesDirectory)/kubernetes/service.yaml
             containers: 'acrmavendaledevuks.azurecr.io/mavendale-banking-api:$(Build.BuildId)'
             
   
